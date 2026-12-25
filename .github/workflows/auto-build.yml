@@ -1,0 +1,38 @@
+name: HIRO V3 Auto Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'HIRO-V3.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract HIRO V3
+        run: |
+          unzip -o HIRO-V3.zip -d extracted
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build JAR
+        working-directory: extracted/HIRO-V3
+        run: gradle build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: HIRO-V3
+          path: extracted/HIRO-V3/build/libs/*.jar
